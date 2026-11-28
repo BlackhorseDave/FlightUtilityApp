@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Flight Utility</string>
+    <string name="title_activity_main">Flight Utility</string>
+    <string name="package_name">ca.blackhorsecreations.flightutility</string>
+    <string name="custom_url_scheme">ca.blackhorsecreations.flightutility</string>
+</resources>
