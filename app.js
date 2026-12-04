@@ -1225,6 +1225,10 @@ function wireTheme() {
 
 function registerServiceWorker() {
   const installState = $("#installState");
+  if (window.Capacitor?.isNativePlatform?.()) {
+    installState.textContent = "Offline ready";
+    return;
+  }
   const expectedCacheName = "flight-utility-pwa-v29";
 
   if (!("serviceWorker" in navigator)) {
