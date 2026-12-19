@@ -11,7 +11,8 @@
 /* 10 */   "THIRD-PARTY-NOTICES.md",
 /* 11 */   "icons/icon-192.svg",
 /* 12 */   "icons/icon-512.svg",
-/* 13 */];
+  "icons/apple-touch-icon.png",
+];
 /* 14 */
 /* 15 */ for (const file of files) {
 /* 16 */   const source = path.join(__dirname, file);

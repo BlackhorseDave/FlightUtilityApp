@@ -29,9 +29,9 @@
     </header>
 
     <nav class="tabs" aria-label="Utility tabs">
-      <button class="tab-button active" type="button" data-tab="time">Time / Calculator</button>
-      <button class="tab-button" type="button" data-tab="fuel">Fuel</button>
-      <button class="tab-button" type="button" data-tab="coordinates">Coordinates</button>
+      <button id="time-tab" class="tab-button active" type="button" data-tab="time">Time / Calculator</button>
+      <button id="fuel-tab" class="tab-button" type="button" data-tab="fuel">Fuel</button>
+      <button id="coordinates-tab" class="tab-button" type="button" data-tab="coordinates">Coordinates</button>
     </nav>
 
     <section id="coordinates" class="tab-panel" aria-labelledby="coordinates-tab">
@@ -246,6 +246,21 @@
       </div>
       <p id="timeStatus" class="status-line">Ready</p>
     </section>
+    <details class="privacy">
+      <summary>Privacy Policy</summary>
+      <p><a href="https://www.blackhorsecreations.ca/flight-utility-app-privacy-policy.html" rel="noreferrer" target="_blank">View the current policy online</a></p>
+      <p>Blackhorse Creations Inc. publishes Flight Utility (Flight Utility App). This policy covers the app on Android, iOS and iPadOS. Updated December 19, 2026.</p>
+      <h2>Calculations and clipboard</h2>
+      <p>Time, fuel and coordinate calculations run on your device, including the coordinate conversion library. The app does not use GPS or request your device’s location. When you tap Paste, the app asks to read text from the system clipboard for the coordinate field. Copy puts the selected result on that clipboard. You can type coordinates instead and decline a paste request. Your device settings control clipboard access and any syncing between devices.</p>
+      <h2>Collection and sharing</h2>
+      <p>The app requires no account. It does not transmit your entries, results or clipboard contents to Blackhorse Creations Inc. or third parties. It does not include ads, tracking, analytics or third-party crash reporting. There is no app data collection consent to withdraw. Opening an external link takes you to a separate website with its own privacy practices.</p>
+      <h2>Storage and deletion</h2>
+      <p>The app does not maintain a calculation history. You can clear entries in each tool. Clearing an entry does not erase a copied value from the system clipboard. The app stores your Day/Night preference and technical settings such as the installed version locally. We keep no server copy of your calculations. To remove local app data, clear the app’s storage on Android or choose Delete App on iPhone or iPad. Offloading keeps app data.</p>
+      <h2>Device and store services</h2>
+      <p>Google and Apple may process purchases, downloads, updates, backups and diagnostics under their own policies and your settings. Backups may restore local settings. You can manage backups, diagnostic sharing and available permissions in your device settings.</p>
+      <h2>Privacy inquiries</h2>
+      <p>If you email us, we use your email address and any information you include to respond to your inquiry. We limit access to those messages to people handling the inquiry and keep them only as long as needed to resolve it or meet legal obligations. You can request deletion of your correspondence or ask a privacy question by emailing <a href="mailto:support@blackhorsecreations.ca" style="text-decoration:underline">support@blackhorsecreations.ca</a>.</p>
+    </details>
   </main>
 
   <script src="lib/mgrs.js"></script>
