@@ -1,4 +1,4 @@
-const CACHE_NAME = "flight-utility-pwa-v29";
+const CACHE_NAME = "flight-utility-pwa-v31";
 const APP_ASSETS = [
   "./",
   "./index.html",
@@ -7,37 +7,42 @@ const APP_ASSETS = [
   "./manifest.webmanifest",
   "./lib/mgrs.js",
   "./THIRD-PARTY-NOTICES.md",
-  "./icons/icon-192.svg",
-  "./icons/icon-512.svg",
+  "./icons/icon-192.png",
+  "./icons/icon-512.png",
   "./icons/apple-touch-icon.png",
 ];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.addAll(APP_ASSETS))
+    caches.open(CACHE_NAME)
+      .then((cache) => cache.addAll(APP_ASSETS.map((asset) =>
+        new Request(asset, { cache: "reload" })
+      )))
+      .then(() => self.skipWaiting())
   );
-  self.skipWaiting();
 });
 
 self.addEventListener("activate", (event) => {
   event.waitUntil(
     caches.keys().then((keys) =>
-      Promise.all(keys.filter((key) => key !== CACHE_NAME).map((key) => caches.delete(key)))
-    )
+      Promise.all(keys.filter((key) => /^flight-utility-pwa-v\d+$/.test(key) && key !== CACHE_NAME)
+        .map((key) => caches.delete(key)))
+    ).then(() => self.clients.claim())
   );
-  self.clients.claim();
 });
 
 self.addEventListener("fetch", (event) => {
   if (event.request.method !== "GET") return;
+  if (!event.request.url.startsWith(self.registration.scope)) return;
 
   event.respondWith(
-    caches.match(event.request).then((cached) => {
+    caches.open(CACHE_NAME).then(async (cache) => {
+      const cached = await cache.match(event.request);
       if (cached) return cached;
 
       return fetch(event.request).catch(() => {
         if (event.request.mode === "navigate") {
-          return caches.match("./index.html");
+          return cache.match("./index.html");
         }
 
         throw new Error(`Offline asset unavailable: ${event.request.url}`);

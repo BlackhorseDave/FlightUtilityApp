@@ -63,7 +63,28 @@ button:active {
   width: min(760px, 100%);
   min-height: 100vh;
   margin: 0 auto;
-  padding: max(18px, env(safe-area-inset-top)) 14px max(18px, env(safe-area-inset-bottom));
+  padding: max(18px, env(safe-area-inset-top)) max(14px, env(safe-area-inset-right))
+    max(18px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left));
+}
+
+.privacy {
+  margin-top: 8px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.privacy summary, .privacy a {
+  color: var(--accent-dark);
+}
+
+.privacy summary {
+  cursor: pointer;
+  padding: 10px 0;
+  font-weight: 600;
+}
+
+.privacy h2 {
+  font-size: 1.1rem;
 }
 
 .app-header {
@@ -424,7 +445,7 @@ button:focus-visible {
 
 @media (min-width: 680px) {
   .app-shell {
-    padding-top: 28px;
+    padding-top: max(28px, env(safe-area-inset-top));
   }
 
   .fuel-grid {

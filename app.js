@@ -241,7 +241,15 @@ function utmToLatLon(zoneNumber, zoneLetter, easting, northing) {
     cosFp;
 
   let latDd = latRad * 180 / Math.PI;
-  const lonDd = lonOrigin + lonRad * 180 / Math.PI;
+  let lonDd = lonOrigin + lonRad * 180 / Math.PI;
+
+  // Rounding both UTM axes to metres can shift a position by up to
+  // sqrt(0.5² + 0.5²) m. Only absorb that shift at the date line.
+  if (Math.abs(lonDd) > 180 && Math.abs(latDd) <= 84.00001 &&
+      ((zoneNumber === 1 && lonDd < -180) || (zoneNumber === 60 && lonDd > 180))) {
+    const overrun = (Math.abs(lonDd) - 180) * (Math.PI / 180) * WGS84_A * Math.cos(latRad);
+    if (overrun <= 0.72) lonDd = Math.sign(lonDd) * 180;
+  }
 
   validateRange(latDd, lonDd);
 
@@ -361,13 +369,13 @@ function fixedPad(value, width, decimals) {
 
 function parseDecimalDegrees(text) {
   const signedPattern =
-    /^\s*([+-]?\d+(?:\.\d+)?)(?:\s*,\s*|\s+)([+-]?\d+(?:\.\d+)?)\s*$/i;
+    /^\s*([+-]?\d+(?:\.\d+)?)(?:\s*°)?(?:\s*,\s*|\s+)([+-]?\d+(?:\.\d+)?)(?:\s*°)?\s*$/i;
 
   const suffixPattern =
-    /^\s*(\d{1,2}(?:\.\d+)?)\s*([NS])(?:\s*,\s*|\s+)(\d{1,3}(?:\.\d+)?)\s*([EW])\s*$/i;
+    /^\s*(\d{1,2}(?:\.\d+)?)(?:\s*°)?\s*([NS])(?:\s*,\s*|\s+)(\d{1,3}(?:\.\d+)?)(?:\s*°)?\s*([EW])\s*$/i;
 
   const prefixPattern =
-    /^\s*([NS])\s*(\d{1,2}(?:\.\d+)?)(?:\s*,\s*|\s+)([EW])\s*(\d{1,3}(?:\.\d+)?)\s*$/i;
+    /^\s*([NS])\s*(\d{1,2}(?:\.\d+)?)(?:\s*°)?(?:\s*,\s*|\s+)([EW])\s*(\d{1,3}(?:\.\d+)?)(?:\s*°)?\s*$/i;
 
 
   let match = text.match(signedPattern);
@@ -422,8 +430,8 @@ function parseDecimalDegrees(text) {
 }
 
 function parseDdm(text) {
-  const suffixPattern = /^\s*(\d{1,2})[^\dNSEW]+(\d{1,2}(?:\.\d+)?)[^\dNSEW]*\s*([NS])(?:\s*,\s*|\s+)(\d{1,3})[^\dNSEW]+(\d{1,2}(?:\.\d+)?)[^\dNSEW]*\s*([EW])\s*$/i;
-  const prefixPattern = /^\s*([NS])\s*(\d{1,2})[^\dNSEW]+(\d{1,2}(?:\.\d+)?)[^\dNSEW]*(?:\s*,\s*|\s+)([EW])\s*(\d{1,3})[^\dNSEW]+(\d{1,2}(?:\.\d+)?)[^\dNSEW]*\s*$/i;
+  const suffixPattern = /^\s*(\d{1,2})[\s°:]+(\d{1,2}(?:\.\d+)?)[\s'′]*\s*([NS])(?:\s*,\s*|\s+)(\d{1,3})[\s°:]+(\d{1,2}(?:\.\d+)?)[\s'′]*\s*([EW])\s*$/i;
+  const prefixPattern = /^\s*([NS])\s*(\d{1,2})[\s°:]+(\d{1,2}(?:\.\d+)?)[\s'′]*(?:\s*,\s*|\s+)([EW])\s*(\d{1,3})[\s°:]+(\d{1,2}(?:\.\d+)?)[\s'′]*\s*$/i;
 
   const compactSuffixPattern =
     /^\s*(\d{2})(\d{2}(?:\.\d+)?)\s*([NS])\s*,?\s*(\d{3})(\d{2}(?:\.\d+)?)\s*([EW])\s*$/i;
@@ -469,10 +477,10 @@ function parseDdm(text) {
 
 function parseDms(text) {
   const suffixPattern =
-    /^\s*(\d{1,2})[^\dNSEW]+(\d{1,2})[^\dNSEW]+(\d{1,2}(?:\.\d+)?)[^\dNSEW]*([NS])(?:\s*,\s*|\s+)(\d{1,3})[^\dNSEW]+(\d{1,2})[^\dNSEW]+(\d{1,2}(?:\.\d+)?)[^\dNSEW]*([EW])\s*$/i;
+    /^\s*(\d{1,2})[\s°:]+(\d{1,2})[\s'′:]+(\d{1,2}(?:\.\d+)?)[\s"″]*([NS])(?:\s*,\s*|\s+)(\d{1,3})[\s°:]+(\d{1,2})[\s'′:]+(\d{1,2}(?:\.\d+)?)[\s"″]*([EW])\s*$/i;
 
   const prefixPattern =
-    /^\s*([NS])\s*(\d{1,2})[^\dNSEW]+(\d{1,2})[^\dNSEW]+(\d{1,2}(?:\.\d+)?)[^\dNSEW]*(?:\s*,\s*|\s+)([EW])\s*(\d{1,3})[^\dNSEW]+(\d{1,2})[^\dNSEW]+(\d{1,2}(?:\.\d+)?)[^\dNSEW]*\s*$/i;
+    /^\s*([NS])\s*(\d{1,2})[\s°:]+(\d{1,2})[\s'′:]+(\d{1,2}(?:\.\d+)?)[\s"″]*(?:\s*,\s*|\s+)([EW])\s*(\d{1,3})[\s°:]+(\d{1,2})[\s'′:]+(\d{1,2}(?:\.\d+)?)[\s"″]*\s*$/i;
 
   let match = text.match(suffixPattern);
   let latDeg;
@@ -627,8 +635,15 @@ function parseMgrs(text) {
     fail(STATUS_INVALID_COORDINATE);
   }
 
-  const lonDd = Number(point[0]);
-  const latDd = Number(point[1]);
+  let lonDd = Number(point[0]);
+  let latDd = Number(point[1]);
+
+  // A metre square can straddle a limit even when its centre lies
+  // outside coverage. Only clip intersecting cells at the outer edges.
+  if (zoneNumber === 60 && lonDd > 180 && cellBounds[0] <= 180) lonDd = 180;
+  if (zoneNumber === 1 && lonDd < -180 && cellBounds[2] >= -180) lonDd = -180;
+  if (zoneLetter === "X" && latDd > 84 && cellSouth <= 84) latDd = 84;
+  if (zoneLetter === "C" && latDd < -80 && cellNorth >= -80) latDd = -80;
 
   validateRange(latDd, lonDd);
 
@@ -820,7 +835,7 @@ function evaluateDurationExpression(expression) {
       expectValue = false;
     } else {
       if (!(token in precedence)) fail(STATUS_INVALID_TIME);
-      while (operators.length && precedence[operators.at(-1)] >= precedence[token]) {
+      while (operators.length && precedence[operators[operators.length - 1]] >= precedence[token]) {
         applyTopOperator();
       }
       operators.push(token);
@@ -1008,11 +1023,16 @@ function wireCoordinates() {
 
   $$("#coordResults [data-copy-target]").forEach((button) => {
     button.addEventListener("click", async () => {
-      const value = document.getElementById(
+      let value = document.getElementById(
         button.dataset.copyTarget
       ).textContent;
 
       if (!value || value === "-") return;
+      // The UTM card shows two equivalent strings. Copy just one valid input.
+      if (button.dataset.copyTarget === "coordUtm") {
+        if (!value.includes(" | ")) return;
+        value = value.split(" | ")[1];
+      }
 
       try {
         await navigator.clipboard.writeText(value);
@@ -1229,7 +1249,7 @@ function registerServiceWorker() {
     installState.textContent = "Offline ready";
     return;
   }
-  const expectedCacheName = "flight-utility-pwa-v29";
+  const expectedCacheName = "flight-utility-pwa-v31";
 
   if (!("serviceWorker" in navigator)) {
     installState.textContent = "Offline unavailable";
